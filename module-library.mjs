@@ -188,7 +188,7 @@ export async function renderModuleLibrary(options, ctx) {
   const CACHE_FRESH = {templates: 6 * 3600e3, catalog: 10 * 60e3, book: 30 * 60e3};
   const cacheKey = {
     templates: 'ml:' + LOCAL_VERSION + ':templates',
-    catalog: 'ml:' + LOCAL_VERSION + ':catalog:' + new URLSearchParams(catalogParams),
+    catalog: 'ml:' + LOCAL_VERSION + ':catalog:regional-shelf-v1:' + new URLSearchParams(catalogParams),
     book: bookId => 'ml:' + LOCAL_VERSION + ':book:' + bookId,
   };
   const [draft, templatesHit, pageHit] = await Promise.all([
@@ -211,8 +211,9 @@ export async function renderModuleLibrary(options, ctx) {
   const detail = options.book ? pageData : null;
   let listing = options.book ? null : pageData;
   if (listing?.selection) {
-    options = {...options, category:listing.selection.category || '', subject:listing.selection.subject || ''};
-    for (const key of ['category', 'subject']) {
+    for (const key of ['category', 'subject', 'grade', 'region']) {
+      if (!Object.hasOwn(listing.selection, key)) continue;
+      options = {...options, [key]:listing.selection[key] || ''};
       if (options[key]) catalogParams[key] = options[key];
       else delete catalogParams[key];
     }
@@ -378,15 +379,18 @@ export async function renderModuleLibrary(options, ctx) {
       const info = meta(book.subjects?.join(' / ') || book.subject, book.grade, book.region,
         whole && book.lectureCount > 1 ? book.lectureCount + ' 讲' : '');
       const links = hitLinks(book);
+      const formats = Array.isArray(book.formats) && book.formats.length > 1
+        ? '<div class="ml-book-hits" aria-label="同份资料的文件格式">' +
+          book.formats.map(f => btn('book', '查看 ' + f.format, f.id, 'ml-filebtn')).join('') + '</div>' : '';
       return '<li><button type="button" class="ml-book" data-ml="book" data-value="' + esc(book.id) + '" data-kind="' + esc(book.kind) + '">' +
         '<span class="ml-book-type">' + esc(book.category || '其他讲义') + '</span><span class="ml-book-title">' + esc(book.title) + '</span>' +
         (info ? '<small class="ml-book-meta">' + info + '</small>' : '') + '<span class="ml-book-open">查看目录 <span aria-hidden="true">›</span></span></button>' +
-        (links ? '<div class="ml-book-hits">' + links + '</div>' : '') + '</li>';
+        formats + (links ? '<div class="ml-book-hits">' + links + '</div>' : '') + '</li>';
     }).join('');
     const reset = ['q','category','subject','grade','region'].some(k => options[k]) ? btn('reset-catalog','重置筛选') : '';
     const scopeSwitch = btn('switch-collection', whole ? '查看全部资料' : '查看整本讲义');
     return '<section class="ml-catalog"><div class="ml-section-head"><h2>' + (whole ? '整本讲义' : '全部资料') +
-      '</h2><div class="ml-shelf-count"><span>' + esc(listing.total) + (whole ? ' 本' : ' 份') + '</span>' + scopeSwitch + reset + '</div></div>' +
+      '</h2><div class="ml-shelf-count"><span>' + esc(listing.total) + (whole ? ' 本' : ' 份') + '</span>' + scopeSwitch + reset + '<a class="ml-btn" href="/miniapp/workbench/seasonal/index.html">四季数学讲义</a></div></div>' +
       '<form class="ml-find ml-catalog-filters" data-form="catalog">' + facetSearch('关键词','书名或正文',options.q) +
       facet('subject', '学科', listing.subjects) + facet('grade', '年级', listing.grades) + facet('region', '地区', listing.regions) + filterAction('搜索','search',true) + '</form>' +
       statusLine + '<div class="ml-shelf-body"><nav class="ml-categories" aria-label="讲义分类">' + categoryButton('', '全部分类') +
