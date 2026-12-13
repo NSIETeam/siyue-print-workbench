@@ -1082,7 +1082,7 @@ async function teacherMaterialsPage({q='',course='',book=''}){
  bindForm('teacher-material-search',v=>go('material-library',{q:v.q.trim()}));
 }
 async function moduleLibraryPage(params){
- const {renderModuleLibrary}=await import('./module-library.mjs?v=20261212-my-handouts');
+ const {renderModuleLibrary}=await import('./module-library.mjs?v=20261213-regional-shelf-v1');
  const objectUrl=blob=>{const url=URL.createObjectURL(blob);blobs.push(url);return url;};
  const actorKey=workspace.user.id;
  async function referenceMedia(draft,item,field,index){
