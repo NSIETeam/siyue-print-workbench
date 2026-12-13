@@ -1,0 +1,172 @@
+/* The teaching and printing pages use the same paper, ink and control colors. */
+html[data-siyue-theme="ios7"]:has(body[data-workbench]) {
+  --ios-blue: #b8430a;
+  --ios-blue-fill: #f97316;
+  --ios-blue-tint: #fff7ed;
+  --ios-canvas: #fffdfa;
+  --ios-surface: #fff;
+  --ios-bar: #fff;
+  --ios-ink: #2a1b0e;
+  --ios-secondary: #7e6853;
+  --ios-line: #efe0ce;
+  --ios-lighter-line: #f6eadc;
+  --workbench-strong-line: #e4d2be;
+  --workbench-hover: #fbf4ec;
+  --workbench-active: #ffedd5;
+  --workbench-primary-hover: #8a3908;
+  --workbench-title-font: "Songti SC", "STSong", "Noto Serif SC", serif;
+  --line: var(--ios-line);
+  --ink: var(--ios-ink);
+  --radius: 6px;
+}
+
+body[data-workbench] {
+  --classic-ink: var(--ios-ink);
+  --classic-muted: var(--ios-secondary);
+  --classic-line: var(--ios-line);
+  --classic-surface: var(--ios-surface);
+  --classic-bar: var(--ios-bar);
+  --classic-button: var(--ios-surface);
+  --classic-blue: var(--ios-blue);
+  --classic-picked: var(--workbench-active);
+  --classic-paper: var(--ios-canvas);
+  --classic-pinstripe: none;
+  --classic-lip: none;
+  --line: var(--ios-line);
+  --muted: var(--ios-secondary);
+  --radius: 6px;
+}
+
+@media (min-width: 761px) {
+  body[data-workbench] { --platform-shell-width: 212px; }
+}
+
+body[data-workbench] :is(.platform-shell, .top),
+body[data-workbench] dialog::backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+body[data-workbench] .platform-shell-brand {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+body[data-workbench] .platform-shell nav a {
+  min-height: 34px;
+  padding: 6px 8px;
+  color: #5c4632;
+  font-size: 13px;
+}
+
+body[data-workbench] .platform-shell nav a[hidden] { display: none; }
+body[data-workbench] .platform-shell nav a:hover { background: var(--workbench-hover); }
+body[data-workbench] .platform-shell nav a[aria-current="page"] {
+  background: var(--workbench-active);
+  color: var(--ios-blue);
+}
+
+body.classic-workbench[data-workbench] { background: var(--ios-canvas); }
+body.classic-workbench[data-workbench] .top {
+  background: var(--ios-bar);
+  border-color: var(--ios-line);
+  box-shadow: none;
+}
+
+body.classic-workbench[data-workbench] .top-inner {
+  min-height: 52px;
+}
+
+body.classic-workbench[data-workbench] :is(.page-identity h1, main > .page-heading h1, .login h1) {
+  color: var(--ios-ink);
+  font-family: var(--workbench-title-font);
+  font-weight: 700;
+  text-shadow: none;
+}
+
+body.classic-workbench[data-workbench] :is(.card h2, .class-card h2, .class-section h2, .lecture-title, .central-item h3) {
+  color: var(--ios-ink);
+  font-weight: 600;
+}
+
+body.classic-workbench[data-workbench] :is(main, dialog) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+body.classic-workbench[data-workbench] .top .search #search {
+  background: var(--ios-surface);
+  border-color: var(--workbench-strong-line);
+  border-radius: 5px;
+  box-shadow: none;
+  color: var(--ios-ink);
+}
+
+body[data-workbench] :is(main, dialog, .top) :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--ios-blue);
+}
+
+body.classic-workbench[data-workbench] :is(.card, .class-section, .lecture-item, .linked-course-strip, .library-lesson-group, .login form, .empty) {
+  border-color: var(--ios-line);
+  border-radius: 6px;
+  background: var(--ios-surface);
+  box-shadow: none;
+}
+
+body.classic-workbench[data-workbench] button.primary:hover:not(:disabled) {
+  background: var(--workbench-primary-hover);
+  border-color: var(--workbench-primary-hover);
+}
+
+body.classic-workbench[data-workbench] .home-toolbar + .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+body.classic-workbench[data-workbench] .home-toolbar + .grid > .class-card {
+  border: 1px solid var(--ios-line);
+  border-radius: 6px;
+}
+
+body.classic-workbench[data-workbench] .home-toolbar + .grid > .class-card:not(.add):hover {
+  background: var(--workbench-hover);
+}
+
+body.classic-workbench[data-workbench] :is(.class-card-content small, .class-card-chevron, .page-identity .account) {
+  color: var(--ios-secondary);
+}
+
+body.classic-workbench[data-workbench] :is(.class-card-open, .home-toolbar + .grid > .class-card.add) {
+  color: var(--ios-ink);
+}
+
+body.classic-workbench[data-workbench] .class-card-action { color: var(--ios-secondary); }
+
+body[data-workbench="teaching-resources"] .ml-library {
+  --ml-ink: var(--ios-ink);
+  --ml-muted: var(--ios-secondary);
+  --ml-line: var(--ios-line);
+  --ml-accent: var(--ios-blue);
+}
+
+body.classic-workbench[data-workbench="teaching-resources"] .ml-library .ml-catalog form.ml-catalog-filters button.ml-filter-action {
+  background: var(--ios-blue);
+  color: #fff;
+}
+
+body.classic-workbench[data-workbench="teaching-resources"] .ml-library .ml-catalog form.ml-catalog-filters button.ml-filter-action:hover {
+  background: var(--workbench-primary-hover);
+  color: #fff;
+}
+
+body[data-workbench="teaching-resources"] .ml-books {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  gap: 1rem;
+  width: 100%;
+  max-width: 60rem;
+  margin-inline: 0;
+}
+
+#my-handouts .library-search{margin-top:12px}
+#my-handouts .my-handout-title{min-width:0;overflow-wrap:anywhere}
+#my-handouts .my-handout>.row{flex-wrap:wrap;gap:12px}
+#my-handouts .my-handout-title{flex-basis:14rem}

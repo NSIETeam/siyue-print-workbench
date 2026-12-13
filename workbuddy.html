@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN" data-siyue-theme="ios7">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>WorkBuddy 接入 · 思跃工作台</title>
+  <link rel="stylesheet" href="./platform-shell.css?v=20261116-workbuddy">
+  <link rel="stylesheet" href="./workbuddy.css?v=20261116-workbuddy">
+  <link rel="stylesheet" href="./printing-theme.css?v=20261212-my-handouts">
+  <script type="module" src="./platform-shell.mjs?v=20261212-my-handouts"></script>
+  <script type="module" src="./workbuddy.mjs?v=20261116-workbuddy"></script>
+<script type="module" src="/miniapp/shared/workspace-nav.mjs?v=20261212-v1"></script>
+</head>
+<body class="wb-page" data-workbench="printing-connector">
+  <main class="wb-main">
+    <header class="wb-intro">
+      <h1>WorkBuddy 接入</h1>
+      <p>按需要授权项目协作或题库，再把配置粘贴到 WorkBuddy 桌面客户端。</p>
+    </header>
+
+    <section id="wb-session" class="wb-session" aria-labelledby="wb-session-title" hidden>
+      <h2 id="wb-session-title">工作台会话</h2>
+      <p id="wb-session-message" role="status"></p>
+      <div class="wb-actions">
+        <a class="wb-button" href="./#home" target="_blank" rel="noopener" id="wb-session-link">打开工作台登录</a>
+        <button class="wb-button" type="button" id="wb-refresh">重新检查登录状态</button>
+      </div>
+    </section>
+
+    <section class="wb-section" aria-labelledby="wb-authorize-title">
+      <div class="wb-section-head">
+        <h2 id="wb-authorize-title"><span aria-hidden="true" class="wb-step">1</span>选择模块并授权</h2>
+      </div>
+      <div class="wb-module-switch" role="group" aria-label="选择接入模块">
+        <button type="button" id="wb-choose-collaboration" aria-pressed="true" aria-controls="wb-collaboration">项目协作</button>
+        <button type="button" id="wb-choose-library" aria-pressed="false" aria-controls="wb-library">题库</button>
+      </div>
+
+      <section id="wb-collaboration" aria-labelledby="wb-choose-collaboration">
+        <p class="wb-description">可以读取已授权项目的任务、进度和源码。允许协作时也可记录节点和评论。验收和发布仍在网页上操作。</p>
+        <form id="wb-collaboration-form">
+          <fieldset id="wb-projects-field" class="wb-projects-field" disabled>
+            <legend>授权项目</legend>
+            <p id="wb-project-state" class="wb-muted" role="status">正在读取可授权项目…</p>
+            <p id="wb-project-picked" class="wb-muted" role="status" hidden></p>
+            <div id="wb-projects" class="wb-projects" hidden></div>
+            <a id="wb-project-link" href="/miniapp/collaboration/" class="wb-link" hidden>前往项目协作</a>
+          </fieldset>
+          <div class="wb-fields">
+            <label for="wb-collaboration-scope">操作权限
+              <select id="wb-collaboration-scope" name="scope">
+                <option value="read">仅查看（默认）</option>
+                <option value="contribute">查看并记录进展、评论</option>
+              </select>
+            </label>
+            <label for="wb-collaboration-hours">有效期
+              <select id="wb-collaboration-hours" name="hours">
+                <option value="1">1 小时</option>
+                <option value="4">4 小时</option>
+                <option value="8" selected>8 小时</option>
+              </select>
+            </label>
+          </div>
+          <p class="wb-muted">授权最迟在所选时间到期，原工作台会话失效时也会停止。</p>
+          <div class="wb-actions">
+            <button type="submit" class="wb-button wb-primary" id="wb-sign-collaboration" disabled>生成项目协作授权</button>
+          </div>
+        </form>
+        <p id="wb-collaboration-status" class="wb-status" role="status"></p>
+        <details class="wb-history" id="wb-collaboration-history">
+          <summary>管理历史授权 <span id="wb-collaboration-count" class="wb-muted"></span></summary>
+          <ul id="wb-collaboration-rows" class="wb-rows" aria-label="项目协作历史授权"></ul>
+        </details>
+      </section>
+
+      <section id="wb-library" aria-labelledby="wb-choose-library" hidden>
+        <p class="wb-description">老师可以查找已校对题目、读取和保存本人组题草稿。老师不能浏览全库讲义；课程原稿请在工作台按已绑定课程查看。</p>
+        <p id="wb-library-admin" class="wb-muted" hidden>管理员可检索讲义目录。</p>
+        <form id="wb-library-form">
+          <div class="wb-fields">
+            <label for="wb-library-scope">操作权限
+              <select id="wb-library-scope" name="scope">
+                <option value="write" selected>查看题目并保存本人的草稿（默认）</option>
+                <option value="read">仅查看题目和本人的草稿</option>
+              </select>
+            </label>
+            <div class="wb-field-note"><span>有效期</span><strong>7 天</strong></div>
+          </div>
+          <div class="wb-actions">
+            <button type="submit" class="wb-button wb-primary" id="wb-sign-library" disabled>生成题库授权</button>
+          </div>
+        </form>
+        <p id="wb-library-status" class="wb-status" role="status"></p>
+        <details class="wb-history" id="wb-library-history">
+          <summary>管理历史授权 <span id="wb-library-count" class="wb-muted"></span></summary>
+          <ul id="wb-library-rows" class="wb-rows" aria-label="题库历史授权"></ul>
+        </details>
+      </section>
+    </section>
+
+    <section class="wb-section" aria-labelledby="wb-config-title">
+      <div class="wb-section-head">
+        <h2 id="wb-config-title"><span aria-hidden="true" class="wb-step">2</span>复制配置并添加到 WorkBuddy</h2>
+      </div>
+      <p id="wb-config-summary" class="wb-description" role="status">生成授权后，这里会准备一份可复制的 JSON 配置。</p>
+      <ol class="wb-install">
+        <li>点击「复制接入配置」。完成两个模块的授权后，可以一次复制两个连接器的配置。</li>
+        <li>打开 WorkBuddy 桌面客户端。在 5.11.3 版中依次点
+          <strong>专家·技能·连接器 → 连接器 → 自定义连接器 → 添加 MCP</strong>。</li>
+        <li>把配置粘到 JSON 编辑器，点「保存」。如果已经有连接器，请将新条目加到
+          <code>mcpServers</code> 中，保留原来的条目。同名连接器更新时，只替换同名条目。</li>
+      </ol>
+      <div class="wb-actions">
+        <button class="wb-button wb-primary" type="button" id="wb-copy-config" disabled>复制接入配置</button>
+        <button class="wb-button" type="button" id="wb-show-config" aria-controls="wb-config-manual" aria-expanded="false" disabled>查看配置</button>
+      </div>
+      <p class="wb-muted">配置包含个人凭证，请只粘到连接器编辑器。页面刷新后无法取回凭证，重新生成并替换旧配置即可。</p>
+      <p id="wb-copy-status" class="wb-status" role="status"></p>
+      <div id="wb-config-manual" class="wb-config-manual" hidden>
+        <label for="wb-config-json">接入配置 JSON</label>
+        <textarea id="wb-config-json" rows="9" readonly spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      </div>
+    </section>
+
+    <section class="wb-section" aria-labelledby="wb-verify-title">
+      <div class="wb-section-head">
+        <h2 id="wb-verify-title"><span aria-hidden="true" class="wb-step">3</span>验证并试用</h2>
+      </div>
+      <p class="wb-description">服务器验证会检查新授权能否调用工具。再把试用语句发给 WorkBuddy，以客户端的实际工具调用结果确认接入。工具返回空列表也说明连接已通。</p>
+      <div class="wb-actions">
+        <button class="wb-button wb-primary" type="button" id="wb-verify" disabled>验证服务器连接</button>
+      </div>
+      <ul id="wb-verify-results" class="wb-verify-results" aria-label="服务器验证结果" aria-live="polite"></ul>
+      <div id="wb-trial" class="wb-trial">
+        <h3 id="wb-trial-module">项目协作试用</h3>
+        <p id="wb-trial-text">使用思跃项目协作连接器，列出我已授权的项目，并指出每个项目的下一节点。</p>
+        <button class="wb-button" type="button" id="wb-copy-trial">复制试用语句</button>
+        <p id="wb-trial-status" class="wb-status" role="status"></p>
+      </div>
+    </section>
+
+    <details class="wb-other wb-section">
+      <summary>其他接入方式与开发资料</summary>
+      <dl>
+        <dt>错题打印</dt>
+        <dd>当前没有可直接复制的 WorkBuddy MCP 配置。现有 HTTP API 供开发使用，打印操作走原工作台。
+          <a href="/miniapp/openapi/agent-v1.json" class="wb-link">查看错题打印 API</a></dd>
+        <dt>AI Lab</dt>
+        <dd>当前没有可直接复制的 WorkBuddy MCP 配置。作业、作品和评选在网页上使用。
+          <a href="/ai-lab/assignments/" class="wb-link">打开 AI Lab</a></dd>
+        <dt>IP 采集台</dt>
+        <dd>使用独立的团队登录，打开采集台后点「连接 Agent」。
+          <a href="/ip-workbench/operations?view=capture" class="wb-link">打开 IP 采集台</a></dd>
+        <dt>参考资料</dt>
+        <dd><a class="wb-link" href="/miniapp/collaboration/agent/">项目协作接入说明</a>
+          <a class="wb-link" href="./library-workbuddy.zip">题库接入参考包</a></dd>
+      </dl>
+    </details>
+
+    <noscript><p>请在浏览器启用 JavaScript 后使用 WorkBuddy 接入。</p></noscript>
+  </main>
+</body>
+</html>

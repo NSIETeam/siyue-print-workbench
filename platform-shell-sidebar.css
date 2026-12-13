@@ -1,0 +1,65 @@
+.platform-shell .platform-shell-collapse {
+  display: none;
+}
+
+@media (min-width: 761px) {
+  .platform-shell .platform-shell-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding-bottom: 14px;
+  }
+
+  .platform-shell .platform-shell-brand {
+    padding: 4px 0 4px 8px;
+  }
+
+  .platform-shell .platform-shell-collapse {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 32px;
+    margin: 0;
+    padding: 4px 6px;
+    font: 500 12px/1 var(--ios-font);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  body[data-siyue-platform] .platform-shell button.platform-shell-collapse {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .platform-shell-chevron {
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(135deg);
+  }
+
+  body[data-siyue-platform][data-sidebar-collapsed] {
+    --platform-shell-width: 52px;
+  }
+
+  [data-sidebar-collapsed] .platform-shell {
+    padding-inline: 3px;
+  }
+
+  [data-sidebar-collapsed] .platform-shell-heading {
+    justify-content: center;
+  }
+
+  [data-sidebar-collapsed] .platform-shell-chevron {
+    transform: rotate(-45deg);
+  }
+
+  [data-sidebar-collapsed] .platform-shell :is(.platform-shell-brand, nav, .platform-inbox-button) {
+    display: none;
+  }
+}
